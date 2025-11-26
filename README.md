@@ -1,1 +1,1 @@
-# EOQ (Economic Order Quantity (EOQ)) Calculator Written in Python
+# EOQ (Economic Order Quantity) Calculator Written in Python
