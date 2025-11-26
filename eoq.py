@@ -1,0 +1,136 @@
+import math
+
+def show_banner():
+    print(r"""
+    ╔═══════════════════════════════════════════════════════════════════════╗
+    ║  ███████╗ ██████╗  ██████╗  ██████╗ █████╗ ██╗      ██████╗ ██████╗   ║
+    ║  ██╔════╝██╔═══██╗██╔═══██╗██╔════╝██╔══██╗██║     ██╔════╝██╔═══██╗  ║
+    ║  █████╗  ██║   ██║██║   ██║██║     ███████║██║     ██║     ██║   ██║  ║
+    ║  ██╔══╝  ██║   ██║██║▄▄ ██║██║     ██╔══██║██║     ██║     ██║   ██║  ║
+    ║  ███████╗╚██████╔╝╚██████╔╝╚██████╗██║  ██║███████╗╚██████╗╚██████╔╝  ║
+    ║  ╚══════╝ ╚═════╝  ╚══▀▀═╝  ╚═════╝╚═╝  ╚═╝╚══════╝ ╚═════╝ ╚═════╝   ║
+    ║                                                                       ║
+    ║            ███╗   ███╗ █████╗ ████████╗██╗ ██████╗                    ║
+    ║            ████╗ ████║██╔══██╗╚══██╔══╝██║██╔════╝                    ║
+    ║            ██╔████╔██║███████║   ██║   ██║██║                         ║
+    ║            ██║╚██╔╝██║██╔══██║   ██║   ██║██║                         ║
+    ║            ██║ ╚═╝ ██║██║  ██║   ██║   ██║╚██████╗                    ║
+    ║            ╚═╝     ╚═╝╚═╝  ╚═╝   ╚═╝   ╚═╝ ╚═════╝                    ║
+    ║                                                                       ║
+    ║         ██████╗  ██████╗  ██████╗  ██████╗                            ║
+    ║         ╚════██╗██╔═████╗██╔═████╗██╔═████╗                           ║
+    ║          █████╔╝██║██╔██║██║██╔██║██║██╔██║                           ║
+    ║         ██╔═══╝ ████╔╝██║████╔╝██║████╔╝██║                           ║
+    ║         ███████╗╚██████╔╝╚██████╔╝╚██████╔╝                           ║
+    ║         ╚══════╝ ╚═════╝  ╚═════╝  ╚═════╝                            ║
+    ║                                                                       ║
+    ╚═══════════════════════════════════════════════════════════════════════╝
+    """)
+
+def select_eoq_type_prompt() -> str:    
+    print("=" * 50, "\n")
+    
+    prompt = "Ingrese el número relacionado a la opción del tipo de EOQ que desea calcular:\n"
+    
+    options = {1:"EOQ Básico",
+                2:"EOQ con descuentos",
+                3:"EOQ con faltantes",
+                4:"EPQ"}
+
+    print("Opciones: \n")
+    for key, value in options.items():
+        print(f"{key}. {value}")
+    
+    print("\n" + "=" * 50, "\n")
+    
+    while True:
+        choice = input(prompt)
+        if choice not in [str(k) for k in options.keys()]:
+            print(f"La opción '{choice}' es incorrecta.")
+            print("=" * 50, "\n")
+            continue
+        print(f"Eligió la opción '{choice}'.\n")
+        print("=" * 50, "\n")
+        return choice
+    
+def lead_time_prompt() -> str:
+    print("=" * 50, "\n")
+    print("¿Desea ingresar el Lead Time (LT)?\n") 
+
+    options = {1:"Si",
+                2:"No"}
+
+    print("Opciones: ")
+    for key, value in options.items():
+        print(f"{key}. {value}")
+    
+    print("\n" + "=" * 50, "\n")
+    
+    while True:
+        choice = input("Ingrese el número relacionado a la opción deseada: ")
+        if choice not in [str(k) for k in options.keys()]:
+            print(f"La opción '{choice}' es incorrecta.")
+            print("=" * 50, "\n")
+            continue
+        print(f"Eligió la opción '{choice}'.\n")
+        print("=" * 50, "\n")
+        return choice
+
+def eoq_basic(D, S, H, lt, d, periodo) -> dict:
+    eoq = math.sqrt((2 * float(D) * float(S)) / float(H))
+    N = (float(D) / float(eoq)) # Número de pedidos por año
+    T = float(periodo) / float(N) # Tiempo entre pedidos
+    
+    if lt != None:
+        rop = float(d) * float(lt) # Punto de reorden (ROP)
+    else:
+        rop = "No aplica"
+    
+    return {
+        'eoq': eoq,
+        'N': N,
+        'T': T,
+        'rop': rop
+    }
+
+def eoq_discounts(D, S, H):
+    eoq_discount = math.sqrt((2 * D * S) / H)
+    pass
+
+def main() -> None:
+    show_banner()
+    selected_eoq_type = select_eoq_type_prompt()
+    
+    print("Variables a ingresar:\n")
+    D = input("Ingrese el valor para D (demanda): ")
+    S = input("Ingrese el valor para S (costo por pedido): ")
+    H = input("Ingrese el valor para H (costo de mantener una unidad en inventario): ")
+    periodo = input("Ingrese el valor del periodo: ")
+    
+    if selected_eoq_type == "1":
+        if lead_time_prompt() == "1":
+            lt = input("Ingrese el valor para LT (Lead Time — tiempo de entrega del proveedor): ")
+            d = input("Ingrese el valor para d (demanda promedio por periodo): ")
+        else:
+            lt = None
+            d = None
+        
+        eoq_return_value = eoq_basic(D, S, H, lt, d, periodo)
+        
+        print("=" * 50)
+        print(f"EOQ = {eoq_return_value['eoq']:.2f}")
+        print(f"Número de pedidos por año = {eoq_return_value['N']:.2f}")
+        print(f"Tiempo entre pedidos = {eoq_return_value['T']:.2f}")
+        print(f"Punto de reorden (ROP) = {eoq_return_value['rop']}")
+        print("=" * 50)
+        
+    elif selected_eoq_type == "2":
+        eoq_discounts(D, S, H)
+        
+    elif selected_eoq_type == "3":
+        pass
+    else:
+        pass
+
+if __name__ == "__main__":
+    main()
